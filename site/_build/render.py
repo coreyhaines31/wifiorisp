@@ -100,6 +100,7 @@ def nav(home=False):
       <a class="bx-brand" href="/"><img src="/images/icon-64.webp" srcset="/images/icon-32.webp 1x, /images/icon-64.webp 2x, /images/icon-96.webp 3x" alt="" width="32" height="32"> WiFi or ISP</a>
       <nav aria-label="Main">
         <a href="{how}">How it works</a>
+        <a href="/demo">Live demo</a>
         <a href="/internet-providers">Providers near you</a>
         <a href="/bufferbloat-test">Bufferbloat test</a>
         <a href="/help">Help</a>
