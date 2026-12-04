@@ -270,7 +270,7 @@ def data_page(page):
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     scripts = f'\n  <script type="application/ld+json">{data}</script>'
     faq_html = faq([(q, esc(a)) for q, a in page["faqs"]], width="data-prose")
-    return (head(page["title"], page["description"], path, scripts, page.get("styles", ""))
+    return (head(page["title"], page["description"], path, scripts)
             + f"  <main id=\"main\">\n{page['main']}{faq_html}{cta('Know whether it’s the provider before you switch.')}  </main>\n"
             + footer())
 
