@@ -369,7 +369,7 @@ def hero(download, brew):
           <h1>Try it before<br><span>you install it.</span></h1>
           <p class="bx-lede">This is the WiFi or ISP menu, running in your browser. Pick what's going wrong and watch the meters, the verdict, and the steps under What to do change, just like they do in your menu bar.</p>
           {switcher()}
-          <p class="demo-caption">A web demo with made-up sample data. It doesn't test your connection or send anything anywhere. Want a real reading from this browser? Take the free <a href="/bufferbloat-test">bufferbloat test</a>.</p>
+          <p class="demo-caption">A web demo with made-up sample data. It doesn't test your connection. Want a real reading from this browser? Take the free <a href="/bufferbloat-test">bufferbloat test</a>.</p>
           <div class="bx-cta">
             <a class="bx-btn" href="{download}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download free for Mac</a>
           </div>
