@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from alternatives import ALTERNATIVES, HUB  # noqa: E402
 from guides import GUIDES  # noqa: E402
 import cities  # noqa: E402
+import demo  # noqa: E402
 import pseo  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -41,6 +42,7 @@ HEAD_ASSETS = '''  <meta name="theme-color" content="#e2e3e2" media="(prefers-co
   </style>
   <link rel="stylesheet" href="/brushed.css">
   <link rel="stylesheet" href="/site.css">'''
+SITE_CSS = '<link rel="stylesheet" href="/site.css">'
 FAMILY = [
     ("fuel", "Fuel Gauge", "https://fuelgauge.app"),
     ("spare", "Spare", "https://spareformac.com"),
@@ -60,7 +62,7 @@ def esc(text):
     return html.escape(text, quote=True)
 
 
-def head(title, description, path, scripts=""):
+def head(title, description, path, scripts="", styles=""):
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -76,7 +78,7 @@ def head(title, description, path, scripts=""):
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="{SITE}{path}">
-{HEAD_ASSETS}
+{HEAD_ASSETS.replace(SITE_CSS, styles + SITE_CSS)}
   <script async src="https://tracerkit.com/t.js" data-key="tk_IQBbD-xkICMsq6qz"></script>
   <script src="https://ingest.getuserproof.com/sdk.js" data-site="85ab0b80-0bac-48ac-8103-d814a50d5ffc" defer></script>{scripts}
 </head>
@@ -98,6 +100,7 @@ def nav(home=False):
       <a class="bx-brand" href="/"><img src="/images/icon-64.webp" srcset="/images/icon-32.webp 1x, /images/icon-64.webp 2x, /images/icon-96.webp 3x" alt="" width="32" height="32"> WiFi or ISP</a>
       <nav aria-label="Main">
         <a href="{how}">How it works</a>
+        <a href="/demo">Live demo</a>
         <a href="/internet-providers">Providers near you</a>
         <a href="/bufferbloat-test">Bufferbloat test</a>
         <a href="/help">Help</a>
@@ -231,7 +234,7 @@ def sub_hero(page, tldr):
 def article(page, path):
     tldr = f'<div class="tldr"><h2>The short answer</h2><p>{page["tldr"]}</p></div>' if page.get("tldr") else ""
     scripts = page.get("scripts", "") + structured_data(page, path)
-    return (head(page["title"], page["description"], path, scripts)
+    return (head(page["title"], page["description"], path, scripts, page.get("styles", ""))
             + f'''  <main id="main">
 {page.get("hero") or sub_hero(page, tldr)}{page.get("widget", "")}    <section class="article">
       <div class="wrap narrow prose">
@@ -298,6 +301,14 @@ def hub_page():
     return article(page, "/alternatives/")
 
 
+def demo_page():
+    page = dict(demo.PAGE)
+    page["hero"] = demo.hero(DOWNLOAD, "brew install --cask coreyhaines31/tap/wifiorisp")
+    page["styles"] = '<link rel="stylesheet" href="/popover.css">\n  '
+    page["scripts"] = '\n  <script src="/demo.js" defer></script>'
+    return page
+
+
 def write(relative, content):
     path = os.path.join(ROOT, relative)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -328,7 +339,8 @@ def sitemap_index(names):
 
 
 def main():
-    paths = ["/"]
+    paths = ["/", "/demo"]
+    write("demo.html", article(demo_page(), "/demo"))
     fills = {"{{CHANNEL_BRANDS}}": pseo.channel_brands(), "{{RESTART_BRANDS}}": pseo.restart_brands(),
              "{{STATE_LINKS}}": cities.state_links()}
     for guide in GUIDES:

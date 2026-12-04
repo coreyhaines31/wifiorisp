@@ -1,0 +1,25 @@
+# WiFi or ISP
+
+> A free, source-available Mac menu bar app (macOS 14 or later) that times your router and the internet at the same moment and says in plain words whether slow internet is your Wi-Fi or your ISP. It keeps a log of slowdowns and drops you can send your ISP. No account, no telemetry.
+
+Install: `brew install --cask coreyhaines31/tap/wifiorisp`, or download from https://github.com/coreyhaines31/wifiorisp/releases/latest. The app ships a `wifiorisp` command for agents: `wifiorisp status --json` (exits 2 when there's a problem), `history`, `report`, `speed`, `lag`, `survey`.
+
+## Try it
+
+- [Live demo](https://wifiorisp.com/demo): the app's menu in the browser on sample data. Switch between all good, Wi-Fi problem, ISP problem and outage. It doesn't measure anything.
+- [Bufferbloat test](https://wifiorisp.com/bufferbloat-test): a real in-browser test of lag under load.
+- [Ping and jitter test](https://wifiorisp.com/ping-test): a real in-browser ping test.
+
+## Docs
+
+- [Help](https://wifiorisp.com/help): setup, what each verdict means, the command line, and troubleshooting.
+- [How it works](https://github.com/coreyhaines31/wifiorisp/blob/main/docs/how-it-works.md): the method and every threshold.
+- [Source on GitHub](https://github.com/coreyhaines31/wifiorisp)
+
+## Guides
+
+- [Why is my Wi-Fi so slow?](https://wifiorisp.com/why-is-my-wifi-so-slow)
+- [Internet keeps dropping](https://wifiorisp.com/internet-keeps-dropping)
+- [Slow internet by provider](https://wifiorisp.com/slow-internet)
+- [Internet providers near you](https://wifiorisp.com/internet-providers)
+- [Router picks by need](https://wifiorisp.com/routers)
