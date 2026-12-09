@@ -19,7 +19,7 @@ import pseo  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SITE = "https://wifiorisp.com"
-DOWNLOAD = "https://github.com/coreyhaines31/wifiorisp/releases/latest"
+DOWNLOAD = "https://github.com/coreyhaines31/wifiorisp/releases/latest/download/WiFiOrISP.dmg"
 REPO = "https://github.com/coreyhaines31/wifiorisp"
 UPDATED = "2026-10-06"
 UPDATED_TEXT = "October 6, 2026"

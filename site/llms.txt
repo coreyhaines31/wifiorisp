@@ -2,7 +2,7 @@
 
 > A free, source-available Mac menu bar app (macOS 14 or later) that times your router and the internet at the same moment and says in plain words whether slow internet is your Wi-Fi or your ISP. It keeps a log of slowdowns and drops you can send your ISP. No account, no telemetry.
 
-Install: `brew install --cask coreyhaines31/tap/wifiorisp`, or download from https://github.com/coreyhaines31/wifiorisp/releases/latest. The app ships a `wifiorisp` command for agents: `wifiorisp status --json` (exits 2 when there's a problem), `history`, `report`, `speed`, `lag`, `survey`.
+Install: `brew install --cask coreyhaines31/tap/wifiorisp`, or download https://github.com/coreyhaines31/wifiorisp/releases/latest/download/WiFiOrISP.dmg. The app ships a `wifiorisp` command for agents: `wifiorisp status --json` (exits 2 when there's a problem), `history`, `report`, `speed`, `lag`, `survey`.
 
 ## Try it
 
