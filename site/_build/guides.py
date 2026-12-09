@@ -799,7 +799,7 @@ GUIDES += [
         "lede": "Everything you need for the first few minutes, and answers to the questions people ask most.",
         "body": '''
         <h2 id="install">Install</h2>
-        <p>Requires macOS 14 Sonoma or later. <a href="https://github.com/coreyhaines31/wifiorisp/releases/latest">Download the DMG</a>, open it, and drag WiFi or ISP to Applications. Or, with Homebrew: <code>brew install --cask coreyhaines31/tap/wifiorisp</code>. It's signed and notarized by Apple, and updates itself.</p>
+        <p>Requires macOS 14 Sonoma or later. <a href="https://github.com/coreyhaines31/wifiorisp/releases/latest/download/WiFiOrISP.dmg">Download the DMG</a>, open it, and drag WiFi or ISP to Applications. Or, with Homebrew: <code>brew install --cask coreyhaines31/tap/wifiorisp</code>. It's signed and notarized by Apple, and updates itself.</p>
 
         <h2 id="agent">Install with Claude Code or Codex</h2>
         <p>Paste this into your coding agent and it will install and open the app for you.</p>
