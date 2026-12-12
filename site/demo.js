@@ -20,17 +20,18 @@
     svg.setAttribute("aria-label", `${name} meter, ${s[side + "Spoken"]}`);
     svg.querySelector(".needle").style.transform = `rotate(${s[side + "Angle"]}deg)`;
     svg.querySelector(".readout").textContent = s[side + "Readout"];
+    field(side + "Time").textContent = s[side + "Readout"].toLowerCase();
+    const word = field(side + "Word");
+    word.dataset.speed = word.textContent = s[side + "Word"];
   }
 
   function readings(s) {
     const rows = [
-      ["Wi-Fi signal", s.signal, false],
-      ["Network", s.network, false],
-      ["Router", s.routerReading, s.routerHot],
-      ["Provider", data.provider, false],
-      ["Internet", s.internetReading, s.internetHot],
+      ["Wi-Fi signal", s.signal],
+      ["Network", s.network],
+      ["Provider", data.provider],
     ];
-    return rows.flatMap(([label, value, hot]) => [el("span", {}, label), el("b", hot ? { class: "hotc" } : {}, value)]);
+    return rows.flatMap(([label, value]) => [el("span", {}, label), el("b", {}, value)]);
   }
 
   function step(item) {
@@ -112,12 +113,16 @@
     ]],
   };
 
-  function show(action) {
+  function show(trigger) {
+    const action = trigger.dataset.action;
     const make = actions[action];
     if (!make) return;
     const [title, nodes] = make();
     const close = el("button", { type: "button", class: "demo-close", "aria-label": "Close" }, "×");
-    close.addEventListener("click", () => { sheet.hidden = true; });
+    close.addEventListener("click", () => {
+      sheet.hidden = true;
+      trigger.focus();
+    });
     sheet.replaceChildren(el("b", {}, title), close, ...nodes);
     const log = sheet.querySelector(".demo-log");
     if (log) {
@@ -128,6 +133,7 @@
       });
     }
     sheet.hidden = false;
+    close.focus({ preventScroll: true });
     sheet.scrollIntoView({ block: "nearest", behavior: motion() });
   }
 
@@ -136,15 +142,15 @@
     if (pick) {
       render(byKey[pick.dataset.scenario]);
       history.replaceState(null, "", `#${pick.dataset.scenario}`);
-      // On a phone the panel sits below the keys; bring the verdict into view.
+      // Keep the scenario keys in reach when the panel stacks below them.
       const verdict = document.querySelector(".demo-mount .verdict");
-      if (verdict.getBoundingClientRect().top > innerHeight) {
-        document.querySelector(".demo-mount").scrollIntoView({ block: "start", behavior: motion() });
+      if (verdict.getBoundingClientRect().bottom > innerHeight) {
+        document.querySelector(".demo-keys").scrollIntoView({ block: "start", behavior: motion() });
       }
       return;
     }
     const action = event.target.closest("[data-action]");
-    if (action) show(action.dataset.action);
+    if (action) show(action);
   });
 
   const fromHash = () => {

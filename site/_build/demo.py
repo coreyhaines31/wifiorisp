@@ -83,13 +83,12 @@ Period: the last 24 hours (sample data)
     },
     {
         "key": "wifi",
-        "label": "Wi‑Fi is the problem",
+        "label": "Weak Wi‑Fi",
         "network": "Home",
         "router": 64, "internet": 71,
         "status": "st", "short": "WiFi", "menubar": "WiFi",
         "headline": "Slow: weak WiFi signal",
-        "detail": "Your router takes 64 ms to answer, when it should take a few. Your Wi-Fi signal is weak, "
-                  "so move closer to the router or add an access point.",
+        "detail": "Even your router takes 64 ms to reply. That accounts for most of the 71 ms trip to the internet. Move closer and check again.",
         "signal": "Weak",
         "steps": [
             page_step("Move closer to the router, or into the same room", None),
@@ -117,13 +116,12 @@ Period: the last 24 hours (sample data)
     },
     {
         "key": "isp",
-        "label": "ISP is the problem",
+        "label": "Slow ISP",
         "network": "Home-5G",
         "router": 4, "internet": 186,
         "status": "ca", "short": "ISP", "menubar": "ISP",
         "headline": "Slow: ISP, not WiFi",
-        "detail": "Your router answers in 4 ms, but the internet takes 186 ms, missing 17% of checks. "
-                  "The delay is past your router: your ISP, or your modem.",
+        "detail": "Your router replies in 4 ms. The delay is beyond it. Check for a provider outage first.",
         "signal": "Excellent",
         "steps": [
             page_step(f"Check {PROVIDER}'s outage page", "/slow-internet"),
@@ -195,10 +193,6 @@ def readout(ms):
     return "– –" if ms is None else f"{ms} MS"
 
 
-def reading(ms, side):
-    return word(ms, side) if ms is None else f"{word(ms, side)} · {ms} ms"
-
-
 def spoken(ms, side):
     return "No answer" if ms is None else f"{word(ms, side)}, {ms} milliseconds"
 
@@ -211,8 +205,7 @@ def prepare(s):
         out[f"{side}Angle"] = angle(ms, side)
         out[f"{side}Readout"] = readout(ms)
         out[f"{side}Spoken"] = spoken(ms, side)
-        out[f"{side}Reading"] = reading(ms, side)
-        out[f"{side}Hot"] = ms is None or word(ms, side) == "Slow"
+        out[f"{side}Word"] = word(ms, side)
     out["history"] = [list(item) for item in s["history"]]
     return out
 
@@ -294,14 +287,16 @@ def notice_html(notice):
             f'<a class="acc" href="{notice["href"]}">See what fixes this ›</a>')
 
 
+def meter_label(side, s):
+    label = s[side + "Word"]
+    return (f'<div>{side.title()}<b data-field="{side}Time">{s[side + "Readout"].lower()}</b>'
+            f'<span data-field="{side}Word" data-speed="{label}">{label}</span></div>')
+
+
 def readings_html(s):
-    def hot(flag):
-        return ' class="hotc"' if flag else ""
     return (f'<span>Wi-Fi signal</span><b>{s["signal"]}</b>'
             f'<span>Network</span><b>{esc(s["network"])}</b>'
-            f'<span>Router</span><b{hot(s["routerHot"])}>{s["routerReading"]}</b>'
-            f'<span>Provider</span><b>{PROVIDER}</b>'
-            f'<span>Internet</span><b{hot(s["internetHot"])}>{s["internetReading"]}</b>')
+            f'<span>Provider</span><b>{PROVIDER}</b>')
 
 
 MENU = [
@@ -343,7 +338,7 @@ def panel(s):
           <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
           <div class="demo-stack">
           <div class="mbar-mock" aria-hidden="true"><span class="mb-apps"></span><span class="mb-item"><svg viewBox="0 0 18 18"><use href="#g-wifi"/></svg><span data-field="menubar">{s["menubar"]}</span></span><span class="mb-clock">Tue 7:52 PM</span></div>
-          <div class="pop light" style="--acc:#0b8fb3"><div class="menuwrap"><div class="mcard"><div class="fas"><div class="fh"><span class="np"><i></i>LINK</span><span class="ts" data-field="network">{esc(s["network"])}</span></div><div class="mw">{gauge("router", s)}{gauge("internet", s)}</div><div class="twinlabs"><div class="labs"><span class="lo">Your side</span><span class="ls">Router</span></div><div class="labs"><span class="lo">Their side</span><span class="ls">Internet</span></div></div></div><div class="verdict" aria-live="polite"><span class="led-l {s["status"]}" data-field="short">{s["short"]}</span><b data-field="headline">{esc(s["headline"])}</b><p data-field="detail">{esc(s["detail"])}</p></div><div class="grid2" data-field="readings">{readings_html(s)}</div><div class="sect"><span>What to do</span><span></span></div><ol class="steps" data-field="steps">{steps_html(s["steps"])}</ol><div class="notice" data-field="notice"{"" if s["notice"] else " hidden"}>{notice_html(s["notice"])}</div><p class="ln cap" data-field="cap">{s["cap"]}</p></div><div class="nmenu">{menu_html()}</div></div></div>
+          <div class="pop light" style="--acc:#0b8fb3"><div class="menuwrap"><div class="mcard"><div class="fas"><div class="fh"><span class="np"><i></i>LINK</span><span class="ts" data-field="network">{esc(s["network"])}</span></div><div class="mw">{gauge("router", s)}{gauge("internet", s)}</div><div class="meter-pair">{meter_label("router", s)}{meter_label("internet", s)}</div></div><div class="verdict" aria-live="polite"><span class="led-l {s["status"]}" data-field="short">{s["short"]}</span><b data-field="headline">{esc(s["headline"])}</b><p data-field="detail">{esc(s["detail"])}</p></div><div class="grid2" data-field="readings">{readings_html(s)}</div><div class="sect"><span>What to do</span><span></span></div><ol class="steps" data-field="steps">{steps_html(s["steps"])}</ol><div class="notice" data-field="notice"{"" if s["notice"] else " hidden"}>{notice_html(s["notice"])}</div><p class="ln cap" data-field="cap">{s["cap"]}</p></div><div class="nmenu">{menu_html()}</div></div></div>
           <div class="demo-sheet" id="demo-sheet" role="status" aria-live="polite" hidden></div>
           </div>
         </div>'''
@@ -352,30 +347,31 @@ def panel(s):
 def data_json():
     keep = ("key", "label", "network", "status", "short", "menubar", "headline", "detail", "signal", "steps",
             "notice", "cap", "speed", "history", "report", "routerAngle", "internetAngle", "routerReadout",
-            "internetReadout", "routerSpoken", "internetSpoken", "routerReading", "internetReading",
-            "routerHot", "internetHot")
+            "internetReadout", "routerSpoken", "internetSpoken", "routerWord", "internetWord")
     data = {"provider": PROVIDER, "default": DEFAULT,
             "scenarios": [{k: s[k] for k in keep} for s in PREPARED]}
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def hero(download, brew):
+def hero(download):
     s = next(p for p in PREPARED if p["key"] == DEFAULT)
     return f'''    {DEFS}
     <section class="hero bx-hero demo-hero">
       <div class="bx-wrap bx-hero-grid">
         <div class="hero-copy">
           <p class="bx-badge"><i></i>Live demo · Sample data</p>
-          <h1>Try it before<br><span>you install it.</span></h1>
-          <p class="bx-lede">This is the WiFi or ISP menu, running in your browser. Pick what's going wrong and watch the meters, the verdict, and the steps under What to do change, just like they do in your menu bar.</p>
+          <h1>Where does the<br><span>delay start?</span></h1>
+          <p class="bx-lede">Compare the round trips from your Mac to your router and to the internet. Lower is faster.</p>
           {switcher()}
-          <p class="demo-caption">A web demo with made-up sample data. It doesn't test your connection. Want a real reading from this browser? Take the free <a href="/bufferbloat-test">bufferbloat test</a>.</p>
+          <p class="demo-caption">Choose an example. This demo doesn’t test your connection.</p>
+        </div>
+        {panel(s)}
+        <div class="demo-download">
           <div class="bx-cta">
             <a class="bx-btn" href="{download}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download free for Mac</a>
           </div>
-          <p class="hero-code"><code class="bx-code">{brew}</code></p>
+          <p class="bx-meta">macOS 14+ · <a href="/help#install">Installation guide</a></p>
         </div>
-        {panel(s)}
       </div>
       <script type="application/json" id="demo-data">{data_json()}</script>
     </section>
