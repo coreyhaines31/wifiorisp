@@ -24,7 +24,7 @@ DOWNLOAD = "https://github.com/coreyhaines31/wifiorisp/releases/latest"
 REPO = "https://github.com/coreyhaines31/wifiorisp"
 UPDATED = "2026-10-06"
 UPDATED_TEXT = "October 6, 2026"
-AUTHOR = {"@type": "Person", "name": "Corey Haines", "url": "https://corey.co"}
+AUTHOR = {"@type": "Person", "@id": "https://corey.co/#person", "name": "Corey Haines", "url": "https://corey.co"}
 HEAD_ASSETS = '''  <meta name="theme-color" content="#e2e3e2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.ico" sizes="any">
