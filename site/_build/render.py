@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from alternatives import ALTERNATIVES, HUB  # noqa: E402
 from guides import GUIDES  # noqa: E402
 import cities  # noqa: E402
+import about  # noqa: E402
 import demo  # noqa: E402
 import pseo  # noqa: E402
 
@@ -361,6 +362,8 @@ def main():
     for alt in ALTERNATIVES:
         write(f'alternatives/{alt["slug"]}.html', alternative_page(alt))
         paths.append(f'/alternatives/{alt["slug"]}')
+    write("about.html", article(dict(about.PAGE), "/about"))
+    paths.append("/about")
     write("alternatives/index.html", hub_page())
     paths.append("/alternatives/")
     # City and state pages are generated fresh each time, so stale ones never linger.
