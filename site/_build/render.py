@@ -137,11 +137,17 @@ def footer_links():
             f'      <nav class="footer-links" aria-label="Alternatives"><a href="/alternatives/">Alternatives</a>{alts}</nav>\n')
 
 
+def footer_maker():
+    """Links back to Corey's site, the rest of his projects, and this site's About page."""
+    return ('      <nav class="footer-links" aria-label="Built by Corey Haines"><a href="https://corey.co/">Built by Corey Haines</a>'
+            '<a href="https://corey.co/projects#mac-apps">More of my projects</a><a href="/about">About</a></nav>\n')
+
+
 def footer_body():
     return f'''  <footer>
 {family()}    <div class="bx-footer">
       <div class="bx-wrap">
-{footer_links()}      <span>© 2026 Corey Haines · Source available under <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT</a></span>
+{footer_links()}{footer_maker()}      <span>© 2026 Corey Haines · Source available under <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT</a></span>
       <span><a href="{REPO}">GitHub</a> · <a href="{REPO}/issues">Report a bug</a></span>
       </div>
     </div>
@@ -324,7 +330,7 @@ def update_homepage_footer():
     start, end = "<!-- links -->\n", "<!-- /links -->"
     i, j = page.index(start) + len(start), page.index(end)
     with open(path, "w") as f:
-        f.write(page[:i] + footer_links() + "      " + page[j:])
+        f.write(page[:i] + footer_links() + footer_maker() + "      " + page[j:])
 
 
 def sitemap(paths, lastmod=UPDATED):
