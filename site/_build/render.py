@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from alternatives import ALTERNATIVES, HUB  # noqa: E402
 from guides import GUIDES  # noqa: E402
 import cities  # noqa: E402
+import about  # noqa: E402
 import demo  # noqa: E402
 import pseo  # noqa: E402
 
@@ -23,7 +24,7 @@ DOWNLOAD = "https://github.com/coreyhaines31/wifiorisp/releases/latest"
 REPO = "https://github.com/coreyhaines31/wifiorisp"
 UPDATED = "2026-10-06"
 UPDATED_TEXT = "October 6, 2026"
-AUTHOR = {"@type": "Person", "name": "Corey Haines", "url": "https://corey.co"}
+AUTHOR = {"@type": "Person", "@id": "https://corey.co/#person", "name": "Corey Haines", "url": "https://corey.co"}
 HEAD_ASSETS = '''  <meta name="theme-color" content="#e2e3e2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -137,11 +138,17 @@ def footer_links():
             f'      <nav class="footer-links" aria-label="Alternatives"><a href="/alternatives/">Alternatives</a>{alts}</nav>\n')
 
 
+def footer_maker():
+    """Links back to Corey's site, the rest of his projects, and this site's About page."""
+    return ('      <nav class="footer-links" aria-label="Built by Corey Haines"><a href="https://corey.co/">Built by Corey Haines</a>'
+            '<a href="https://corey.co/projects#mac-apps">More of my projects</a><a href="/about">About</a></nav>\n')
+
+
 def footer_body():
     return f'''  <footer>
 {family()}    <div class="bx-footer">
       <div class="bx-wrap">
-{footer_links()}      <span>© 2026 Corey Haines · Source available under <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT</a></span>
+{footer_links()}{footer_maker()}      <span>© 2026 Corey Haines · Source available under <a href="{REPO}/blob/main/LICENSE">FSL-1.1-MIT</a></span>
       <span><a href="{REPO}">GitHub</a> · <a href="{REPO}/issues">Report a bug</a></span>
       </div>
     </div>
@@ -324,7 +331,7 @@ def update_homepage_footer():
     start, end = "<!-- links -->\n", "<!-- /links -->"
     i, j = page.index(start) + len(start), page.index(end)
     with open(path, "w") as f:
-        f.write(page[:i] + footer_links() + "      " + page[j:])
+        f.write(page[:i] + footer_links() + footer_maker() + "      " + page[j:])
 
 
 def sitemap(paths, lastmod=UPDATED):
@@ -355,6 +362,8 @@ def main():
     for alt in ALTERNATIVES:
         write(f'alternatives/{alt["slug"]}.html', alternative_page(alt))
         paths.append(f'/alternatives/{alt["slug"]}')
+    write("about.html", article(dict(about.PAGE), "/about"))
+    paths.append("/about")
     write("alternatives/index.html", hub_page())
     paths.append("/alternatives/")
     # City and state pages are generated fresh each time, so stale ones never linger.
