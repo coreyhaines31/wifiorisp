@@ -53,7 +53,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             statusItem.button?.title = title
         }
         statusItem.button?.setAccessibilityLabel("WiFi or ISP: \(verdict.headline)")
-        statusItem.button?.toolTip = verdict.headline
+        statusItem.button?.toolTip = "\(verdict.headline)\nLeft: router · Right: internet\nClick for details."
     }
 
     // MARK: - Next steps
