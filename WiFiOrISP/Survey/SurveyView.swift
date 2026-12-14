@@ -84,6 +84,7 @@ struct SurveyView: View {
     @ObservedObject var model: SurveyModel
     @State private var room = ""
     @State private var confirmsStartOver = false
+    @FocusState private var editingRoom: Bool
 
     private var rows: [SurveyRow] { model.survey.rows }
     private var compares: Bool { rows.contains { $0.previous != nil } }
@@ -100,19 +101,21 @@ struct SurveyView: View {
             }
             if !rows.isEmpty {
                 Divider()
-                ViewThatFits(in: .vertical) {
-                    table
+                if rows.count > 9 {
                     ScrollView { table }.frame(height: 240)
+                } else {
+                    table
                 }
-                .frame(maxHeight: 240)
                 summary
                 actions
             }
         }
         .padding(20)
         .frame(width: 560)
-        .onChange(of: model.measuring) { _, current in
-            if current == nil && model.error == nil { room = "" }
+        .onChange(of: model.measuring != nil) { _, measuring in
+            guard !measuring else { return }
+            if model.error == nil { room = "" }
+            editingRoom = true
         }
     }
 
@@ -144,6 +147,7 @@ struct SurveyView: View {
             HStack {
                 TextField("Room name", text: $room, prompt: Text("Room name, like Kitchen"))
                     .textFieldStyle(.roundedBorder)
+                    .focused($editingRoom)
                     .help("Using the same name twice in one pass replaces that room’s reading.")
                     .onSubmit(measure)
                 Button("Measure Here", action: measure)
