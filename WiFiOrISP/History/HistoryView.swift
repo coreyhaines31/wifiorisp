@@ -75,25 +75,38 @@ struct HistoryView: View {
                 .frame(width: 380)
                 Spacer()
                 Button("Export CSV…", action: exportCSV)
+                    .help("Save all retained measurements, regardless of the selected range.")
                 Button("Export Report for Your ISP…", action: exportReport)
                     .buttonStyle(.borderedProminent)
+                    .help("Choose a period and save a plain-text summary of outages and slowdowns.")
             }
 
-            if let summary = model.summary {
-                summaryRow(summary)
-            }
-
-            if model.points.isEmpty {
+            if model.summary == nil {
+                ProgressView("Loading history…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if model.points.isEmpty {
                 ContentUnavailableView(
-                    "No history yet", systemImage: "chart.xyaxis.line",
-                    description: Text("Measurements show up here as they're taken.")
+                    "No measurements in this range", systemImage: "chart.xyaxis.line",
+                    description: Text("Try a longer range or reopen History after a few measurements.")
                 )
                 .frame(maxHeight: .infinity)
-            } else {
-                Text("Response time (ms, lower is better)").font(.headline)
+            } else if let summary = model.summary {
+                summaryRow(summary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Response time").font(.headline)
+                    Text("Milliseconds · Lower is better").font(.callout).foregroundStyle(.secondary)
+                }
+                .help("Red shading marks intervals when at least half the internet checks got no reply.")
                 latencyChart.frame(height: 200)
-                Text("Wi-Fi signal").font(.headline)
-                signalChart.frame(height: 120)
+                if model.points.contains(where: { $0.rssi != nil }) {
+                    Text("Wi-Fi signal").font(.headline)
+                        .help("The weakest signal recorded in each interval. Higher is stronger.")
+                    signalChart.frame(height: 120)
+                } else {
+                    Label("No Wi-Fi signal readings in this range. Wired connections only show response times.",
+                          systemImage: "info.circle")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
             }
 
             if !model.events.isEmpty {
@@ -106,6 +119,7 @@ struct HistoryView: View {
                         Text(Self.describe(event))
                     }
                     .font(.callout)
+                    .accessibilityElement(children: .combine)
                 }
                 .frame(minHeight: 120)
             }
@@ -116,13 +130,15 @@ struct HistoryView: View {
     }
 
     private func summaryRow(_ summary: ReportSummary) -> some View {
-        HStack(spacing: 24) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             stat("Outages", "\(summary.outages.count)")
             stat("ISP side slow", ISPReport.percent(summary.ispSlowShare))
             stat("Your side slow", ISPReport.percent(summary.yourSideSlowShare))
-            stat("Router", summary.routerMedianMs.map(ISPReport.ms) ?? "–")
-            stat("Internet", summary.internetMedianMs.map(ISPReport.ms) ?? "–")
+            stat("Router median", summary.routerMedianMs.map(ISPReport.ms) ?? "–")
+            stat("Internet median", summary.internetMedianMs.map(ISPReport.ms) ?? "–")
         }
+        .padding(12)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func stat(_ label: String, _ value: String) -> some View {
@@ -130,6 +146,10 @@ struct HistoryView: View {
             Text(value).font(.title2.monospacedDigit())
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value == "–" ? "Not measured" : value)
     }
 
     private var latencyChart: some View {

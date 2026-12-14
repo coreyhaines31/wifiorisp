@@ -160,8 +160,8 @@ struct PlanSettingsView: View {
             } header: {
                 Text("What you pay for")
             } footer: {
-                Text("It's on your bill or your provider's app. The app compares it with your speed tests "
-                    + "and adds it to the report for your provider.")
+                Text("Enter both speeds from your bill or provider’s app to compare your plan with speed tests "
+                    + "and include it in your ISP report. Leave either at 0 to skip the comparison.")
                     .foregroundStyle(.secondary)
             }
             Section {
