@@ -132,10 +132,17 @@ struct TestsView: View {
             speedSection
             Divider()
             lagSection
-            if let error = model.error {
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.red)
-                    .font(.callout)
+            if model.running != nil {
+                Label("Monitoring pauses during the test and resumes automatically.", systemImage: "pause.circle")
+                    .font(.callout).foregroundStyle(.secondary)
+            } else if let error = model.error {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Test failed", systemImage: "exclamationmark.triangle").font(.headline)
+                    Text(error).textSelection(.enabled)
+                    Text("Check your connection in the menu bar, then try again.").foregroundStyle(.secondary)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(20)
@@ -144,10 +151,9 @@ struct TestsView: View {
 
     private var speedSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Speed").font(.title3.bold())
-            Text("Measures download and upload speed against the nearest Measurement Lab (M-Lab) server. "
-                + "M-Lab is a nonprofit research project that publishes every result, including your IP address, "
-                + "as open data. That's the price of a free, independent test.")
+            Text("Speed").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            Text("Measures download and upload speed using the nearest Measurement Lab (M-Lab) server. "
+                + "M-Lab publishes every result, including your IP address, as open data.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -155,22 +161,26 @@ struct TestsView: View {
                 .font(.callout)
 
             if case .speed(let phase, let mbps) = model.running {
-                ProgressView {
+                HStack {
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
                     Text("\(phase)\(mbps > 0 ? ": \(Int(mbps.rounded())) Mbps" : "")").monospacedDigit()
                 }
             } else {
-                HStack {
-                    Button(Preferences.acceptedMLabTerms ? "Run Speed Test" : "Agree and Run Speed Test") {
-                        model.runSpeedTest()
+                Button(Preferences.acceptedMLabTerms ? "Run Speed Test" : "Agree and Run Speed Test") {
+                    model.runSpeedTest()
+                }
+                .disabled(model.running != nil)
+                if let speed = model.speed {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(ISPReport.mbps(speed.downloadMbps)) down · \(ISPReport.mbps(speed.uploadMbps)) up")
+                            .font(.headline.monospacedDigit())
+                        Text("Last test: \(speed.time.formatted(date: .abbreviated, time: .shortened))")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
-                    .disabled(model.running != nil)
-                    if let speed = model.speed {
-                        Text("Last: \(ISPReport.mbps(speed.downloadMbps)) down, "
-                            + "\(ISPReport.mbps(speed.uploadMbps)) up, "
-                            + "\(speed.time.formatted(.relative(presentation: .named)))")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -178,7 +188,7 @@ struct TestsView: View {
 
     private var lagSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Lag under load").font(.title3.bold())
+            Text("Lag under load").font(.title3.bold()).accessibilityAddTraits(.isHeader)
             Text("Fills your connection in both directions for about 15 seconds and measures how slow round trips get, "
                 + "using the IETF responsiveness test. High lag under load (bufferbloat) is why video calls stutter "
                 + "while something uploads. Uses a few hundred MB on a fast connection.")
@@ -194,20 +204,19 @@ struct TestsView: View {
             }
             if let lag = model.lag {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(lag.headline).font(.headline)
-                        Spacer()
-                        Text("\(lag.rpm) RPM, \(lag.grade.rawValue)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
+                    Text(lag.headline).font(.headline)
+                    Text("\(lag.grade.rawValue) responsiveness · \(lag.rpm) round trips per minute")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .help("More round trips per minute means less lag when the connection is busy.")
                     Text(lag.detail)
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("\(lag.time.formatted(date: .abbreviated, time: .shortened)), server \(lag.server)")
+                    Text("Last test: \(lag.time.formatted(date: .abbreviated, time: .shortened)) · \(lag.server)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             }

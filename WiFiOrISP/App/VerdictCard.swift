@@ -80,13 +80,15 @@ private struct CardBody: View {
             HStack(alignment: .top, spacing: 8) {
                 GaugeChannel(channel: Self.channel(.router, snapshot.latest?.router),
                              readout: Self.readout(snapshot.latest?.router))
+                    .help("Time to reach your router and back. Lower is better.")
                 GaugeChannel(channel: Self.channel(.internet, snapshot.latest?.internet),
                              readout: Self.readout(snapshot.latest?.internet))
+                    .help("Time to reach the internet through your router and back. Lower is better.")
             }
         }
         VerdictView(
             snapshot.verdict.headline,
-            message: snapshot.isPaused ? "Paused while a test runs." : snapshot.detail,
+            message: snapshot.isPaused ? "Readings resume automatically when the test ends." : snapshot.detail,
             status: CardStatus.status(for: snapshot.verdict),
             statusLabel: CardStatus.word(for: snapshot.verdict)
         )
@@ -298,12 +300,13 @@ private struct Readings: View {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
                 ForEach(rows, id: \.label) { row in
                     GridRow {
-                        Text(row.label).foregroundStyle(theme.sub)
+                        Text(row.label).foregroundStyle(theme.sub).fixedSize()
                         Text(row.value)
                             .fontWeight(.semibold)
                             .monospacedDigit()
                             .foregroundStyle(row.hot ? theme.caution : theme.ink)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
             .font(PanelFont.body(12))
