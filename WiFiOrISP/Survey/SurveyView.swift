@@ -94,26 +94,37 @@ struct SurveyView: View {
             measureRow
             if let error = model.error {
                 Label(error, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.red)
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
             }
             if !rows.isEmpty {
                 Divider()
-                table
+                ViewThatFits(in: .vertical) {
+                    table
+                    ScrollView { table }.frame(height: 240)
+                }
+                .frame(maxHeight: 240)
                 summary
                 actions
             }
         }
         .padding(20)
         .frame(width: 560)
+        .onChange(of: model.measuring) { _, current in
+            if current == nil && model.error == nil { room = "" }
+        }
     }
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Survey your rooms").font(.title3.bold())
-            Text("Carry this Mac to a room, name it, and take a reading. After you change something, like moving "
-                + "the router, start a second pass and take the readings again to see before and after.")
+            Text(compares ? "Pass \(model.survey.passes.count) · Compare rooms" : "Survey your rooms")
+                .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text(compares
+                ? "Use the same room names as before. The arrow shows the previous reading followed by the new one."
+                : "Carry this Mac to each room and take a reading. After moving your router, start a second pass "
+                    + "to compare signals.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -123,12 +134,17 @@ struct SurveyView: View {
     @ViewBuilder private var measureRow: some View {
         if let measuring = model.measuring {
             ProgressView(value: Double(measuring.step), total: Double(SurveyMeasurer.sampleCount)) {
-                Text("Measuring \(measuring.room)…")
+                HStack {
+                    Text("Measuring \(measuring.room)…").lineLimit(1)
+                    Spacer()
+                    Text("\(measuring.step) of \(SurveyMeasurer.sampleCount)").monospacedDigit().fixedSize()
+                }
             }
         } else {
             HStack {
-                TextField("Room name, like Kitchen", text: $room)
+                TextField("Room name", text: $room, prompt: Text("Room name, like Kitchen"))
                     .textFieldStyle(.roundedBorder)
+                    .help("Using the same name twice in one pass replaces that room’s reading.")
                     .onSubmit(measure)
                 Button("Measure Here", action: measure)
                     .keyboardShortcut(.defaultAction)
@@ -149,11 +165,12 @@ struct SurveyView: View {
             .foregroundStyle(.secondary)
             ForEach(rows, id: \.room) { row in
                 GridRow {
-                    Text(row.room).fontWeight(.medium)
+                    Text(row.room).fontWeight(.medium).lineLimit(1).help(row.room)
                     signal(row)
                     Text(SurveyCells.linkRate(row))
                     Text(SurveyCells.router(row))
                 }
+                .accessibilityElement(children: .combine)
             }
         }
         .font(.callout)
@@ -207,7 +224,6 @@ struct SurveyView: View {
 
     private func measure() {
         model.measure(room: room)
-        room = ""
     }
 }
 
